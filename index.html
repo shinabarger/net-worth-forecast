@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net Worth Forecasting Tool</title>
+<meta name="description" content="Paste or drop in your net worth history and watch five forecasting models run side by side. Everything stays on your own device.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪷</text></svg>">
+<link rel="stylesheet" href="assets/styles.css">
+<script>document.documentElement.setAttribute("data-theme", "light");</script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <span class="brandmark">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 16 L30.4 11.7 A15 15 0 1 0 30.4 20.3 Z" fill="var(--brand)"/>
+      <path d="M16 16 L20.5 6.2 M16 16 L7.2 9.6 M16 16 L5.4 19.4 M16 16 L12.6 27" stroke="var(--brand-ink)" stroke-width="1.1" opacity=".45" stroke-linecap="round"/>
+    </svg>
+    Net worth forecasting tool
+  </span>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tabForecast" aria-controls="panelForecast" aria-selected="true">Forecast</button>
+    <button role="tab" id="tabData" aria-controls="panelData" aria-selected="false">Your data</button>
+  </nav>
+
+  <span class="spacer"></span>
+
+  <div class="row tight" role="group" aria-label="Appearance">
+    <button class="chip" id="themeLight" aria-pressed="true">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4"/><g stroke-linecap="round"><path d="M10 1.6v2.2M10 16.2v2.2M18.4 10h-2.2M3.8 10H1.6M15.9 4.1l-1.6 1.6M5.7 14.3l-1.6 1.6M15.9 15.9l-1.6-1.6M5.7 5.7L4.1 4.1"/></g></svg>
+      Light</button>
+    <button class="chip" id="themeDark" aria-pressed="false">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.3 12.6A7 7 0 0 1 7.4 3.7a7 7 0 1 0 8.9 8.9z" stroke-linejoin="round"/></svg>
+      Dark</button>
+    <button class="chip" id="themeSystem" aria-pressed="false">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="3.6" width="15.6" height="10.4" rx="1.6"/><path d="M7 17.2h6" stroke-linecap="round"/></svg>
+      Auto</button>
+  </div>
+</header>
+
+<main class="page" id="main">
+
+  <!-- ============================ Forecast =========================== -->
+  <section id="panelForecast" role="tabpanel" aria-labelledby="tabForecast" class="stack">
+
+    <div id="demoBanner" class="banner">
+      <svg viewBox="0 0 34 34" aria-hidden="true" class="banner-mark">
+        <path d="M17 17 L32.3 12.4 A16 16 0 1 0 32.3 21.6 Z" fill="var(--brand)"/>
+      </svg>
+      <div>
+        <strong>These are made up numbers.</strong>
+        Have a look around, then swap in your own history and every figure on the page recalculates.
+      </div>
+      <button class="btn primary" id="tryYourData"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13.2V3.4M6.4 6.9L10 3.3l3.6 3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.4 12.6v2.7a1.4 1.4 0 0 0 1.4 1.4h10.4a1.4 1.4 0 0 0 1.4-1.4v-2.7" stroke-linecap="round"/></svg>Try it with your data</button>
+    </div>
+
+    <div id="loadedState" class="stack">
+      <div class="tiles" id="tiles"></div>
+
+      <div class="split">
+        <div class="stack">
+
+          <section class="panel">
+            <div class="row" style="margin-bottom:12px">
+              <span class="eyebrow" id="windowLabel">Data window</span>
+              <div class="row tight" role="group" aria-labelledby="windowLabel">
+                <button class="chip" data-window="all" aria-pressed="false">All data</button>
+                <button class="chip" data-window="ten" aria-pressed="true">Last 10 years</button>
+                <button class="chip" data-window="five" aria-pressed="false">Last 5 years</button>
+                <button class="chip" data-window="three" aria-pressed="false">Last 3 years</button>
+              </div>
+              <span class="row tight">
+                <label for="windowStart" style="font-size:13px;color:var(--ink-2)">or start from</label>
+                <select id="windowStart"></select>
+              </span>
+              <span class="row tight" style="gap:6px">
+                <label for="horizonYears" style="font-size:13px;color:var(--ink-2)">Forecast</label>
+                <select id="horizonYears"></select>
+                <span style="font-size:13px;color:var(--ink-2)">in advance</span>
+              </span>
+              <span class="push" role="group" aria-label="How to show the forecast" style="display:inline-flex;gap:6px">
+                <button class="chip" id="showChart" aria-pressed="true">Chart view</button>
+                <button class="chip" id="showTable" aria-pressed="false">Table view</button>
+              </span>
+            </div>
+
+            <p class="muted" id="windowNote" style="font-size:12.5px;margin:-4px 0 10px"></p>
+
+            <div class="cta-row">
+              <button class="btn primary" id="tryYourDataInline"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13.2V3.4M6.4 6.9L10 3.3l3.6 3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.4 12.6v2.7a1.4 1.4 0 0 0 1.4 1.4h10.4a1.4 1.4 0 0 0 1.4-1.4v-2.7" stroke-linecap="round"/></svg>Use my numbers</button>
+            </div>
+
+            <div id="chartFrame" tabindex="0" role="group"
+                 aria-label="Net worth chart. Press the left and right arrow keys to read it month by month.">
+              <div id="chart"></div>
+            </div>
+            <div class="legend" id="legend" role="group" aria-label="Show or hide a forecast"></div>
+            <div id="forecastTable" hidden class="scroll-x"></div>
+            <p class="sr-only" id="chartReadout" aria-live="polite"></p>
+          </section>
+
+          <section class="panel">
+            <header>
+              <h2>Try a different future</h2>
+              <p>These drive the two models that take savings as an input. The three trend models have no savings input, so they hold still.</p>
+            </header>
+
+            <div class="row" style="margin-bottom:14px">
+              <div class="row tight" role="group" aria-label="Scenario">
+                <button class="chip" data-scenario="steady" aria-pressed="true">Everything stays the same</button>
+                <button class="chip" data-scenario="ramp" aria-pressed="false">Savings ramps up</button>
+                <button class="chip" data-scenario="downshift" aria-pressed="false">Downshift</button>
+              </div>
+            </div>
+
+            <div class="grid-fields">
+              <div class="field">
+                <label for="savingsInput">Savings per month, today</label>
+                <input id="savingsInput" type="number" step="250" min="0" max="500000" inputmode="numeric" aria-describedby="savingsHint">
+                <span class="hint" id="savingsHint"></span>
+              </div>
+              <div class="field">
+                <label for="returnInput">Assumed annual return</label>
+                <input id="returnInput" type="number" step="0.5" min="-5" max="25" value="7" inputmode="decimal" aria-describedby="returnHint">
+                <span class="hint" id="returnHint">Percent. 7% is a common planning number for a mixed portfolio.</span>
+              </div>
+              <div class="field" id="rampField" hidden>
+                <label for="rampInput">Savings increases by, each month</label>
+                <input id="rampInput" type="number" step="25" min="0" max="50000" value="100" inputmode="numeric" aria-describedby="rampHint">
+                <span class="hint" id="rampHint"></span>
+              </div>
+              <div class="field" id="downshiftAmountField" hidden>
+                <label for="downshiftInput">Savings drops to</label>
+                <input id="downshiftInput" type="number" step="250" min="0" max="500000" value="4000" inputmode="numeric" aria-describedby="downshiftHint">
+                <span class="hint" id="downshiftHint">Dollars per month after the change.</span>
+              </div>
+              <div class="field" id="downshiftWhenField" hidden>
+                <label for="downshiftWhen">Starting</label>
+                <select id="downshiftWhen"></select>
+                <span class="hint">Savings runs at the current amount until this month.</span>
+              </div>
+            </div>
+
+            <p id="scenarioReadout" style="background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:12px;padding:11px 13px;margin-top:14px;font-size:13px;line-height:1.6;color:var(--ink-2)"></p>
+          </section>
+
+          <section class="panel">
+            <div class="prose" id="guide"></div>
+          </section>
+        </div>
+
+        <div class="stack" id="cards"></div>
+      </div>
+
+<section class="panel">
+      <header><h2>How the log linear trend regression actually works</h2>
+      <p>Plain English, because this is the least intuitive of the five.</p></header>
+
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:24px;align-items:start" id="howGrid">
+        <div class="prose">
+          <p>Picture a snowball rolling downhill. A normal trend line asks how many inches wider it got each second. This one asks what <b>percent</b> bigger it got each second.</p>
+
+          <p>To find that percent it does one trick. It squashes your numbers using a logarithm. Steady percentage growth looks like a curve on a normal chart, but once it is squashed it becomes a straight line, and a straight line is easy to draw through a scatter of dots. The slope of that line is your growth rate. Unsquash it and you get about <b id="logMonthly">–</b> a month, or <b id="logAnnual">–</b> a year.</p>
+
+          <p><b>Why it runs hot.</b> It assumes that percent keeps up forever. But you add roughly the same dollars every month, and the same dollars is a smaller percent of a bigger pile each year. So treat this one as the ceiling, not the plan.</p>
+
+          <p class="muted" style="font-size:12.5px">Logs need positive numbers, so if your history starts in the red this model quietly begins at your first month above zero. The note under the chart will say so.</p>
+        </div>
+        <div class="stack" id="logFigures"></div>
+      </div>
+    </section>
+    
+    </div>
+  </section>
+
+  <!-- ============================ Your data ========================== -->
+  <section id="panelData" role="tabpanel" aria-labelledby="tabData" class="stack" hidden>
+    <section class="panel">
+      <header>
+        <h2>Your data</h2>
+        <p id="dataSummary">Nothing loaded yet.</p>
+        <p id="demoNotice" class="muted" style="font-size:12.5px;margin-top:6px">
+          You are looking at made up example numbers. Bring in your own and this table becomes yours to edit.</p>
+      </header>
+
+      <div class="row" style="margin-bottom:14px">
+        <button class="btn primary" id="addRow"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.2v11.6M4.2 10h11.6" stroke-linecap="round"/></svg>Add a month</button>
+        <button class="btn primary" id="replaceData"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 8.4a6.4 6.4 0 1 0 .3 3.4" stroke-linecap="round"/><path d="M16.6 3.8v4.6H12" stroke-linecap="round" stroke-linejoin="round"/></svg>Bring in new numbers</button>
+        <button class="btn primary" id="downloadCsv"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.4v9.8M6.4 9.7l3.6 3.6 3.6-3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.4 15.3v1.1a1.2 1.2 0 0 0 1.2 1.2h10.8a1.2 1.2 0 0 0 1.2-1.2v-1.1" stroke-linecap="round"/></svg>Download as a spreadsheet</button>
+        <button class="btn primary" id="downloadCopy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.4v9.8M6.4 9.7l3.6 3.6 3.6-3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.4 15.3v1.1a1.2 1.2 0 0 0 1.2 1.2h10.8a1.2 1.2 0 0 0 1.2-1.2v-1.1" stroke-linecap="round"/></svg>Download this tool with my data</button>
+        <button class="btn danger push" id="clearData"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.8 5.6h12.4M8.2 5.6V4.2a1 1 0 0 1 1-1h1.6a1 1 0 0 1 1 1v1.4M5.4 5.6l.7 10a1.2 1.2 0 0 0 1.2 1.1h5.4a1.2 1.2 0 0 0 1.2-1.1l.7-10" stroke-linecap="round" stroke-linejoin="round"/></svg>Clear my data</button>
+      </div>
+
+      <label class="row tight" style="font-size:13px;color:var(--ink-2);margin-bottom:14px">
+        <input type="checkbox" id="rememberToggle" checked style="min-height:0;width:auto">
+        Keep my data on this device so it is here when I come back
+      </label>
+
+      <section class="panel" style="box-shadow:none;border-color:var(--brand-line);background:var(--brand-soft);margin:0 0 16px">
+        <header><h2>We do not save your data</h2></header>
+        <div class="prose" style="color:var(--ink-2)">
+          <p>Your numbers are read here in your browser and never sent anywhere. There is no server to send them to, no account, and nothing that watches what you do. The site is a handful of static files.</p>
+          <p>If the box above is ticked, one copy sits in this browser's own storage, on this computer only, so your numbers are still here tomorrow. Untick it on a shared machine, or press Clear my data when you are done. Either one wipes it.</p>
+          <p>You do not have to believe us. The whole thing is open source, so <a href="https://github.com/YOUR-USERNAME/net-worth-forecast" target="_blank" rel="noopener">read the code</a>. <code>assets/store.js</code> is the only file that writes anything anywhere.</p>
+        </div>
+      </section>
+
+      <div class="scroll-y">
+        <table class="ledger">
+          <caption>Edit any figure and the forecast updates. Rows shaded amber were filled in to close a gap in your file.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col">Net worth</th>
+              <th scope="col">Source</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================ How it works ======================= -->
+</main>
+
+<!-- ============================ Import ============================== -->
+<dialog id="importDialog" aria-labelledby="importTitle">
+  <div class="head">
+    <h2 id="importTitle">Bring in your numbers</h2>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">Any of these three work.</p>
+    <p class="reassure">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2l6.2 2.4v5.1c0 3.7-2.5 6.9-6.2 8.1-3.7-1.2-6.2-4.4-6.2-8.1V4.6z" stroke-linejoin="round"/><path d="M7.2 10.1l2 2 3.6-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><strong>Your numbers never leave this device.</strong> There is no server to send them to, no account and no analytics.
+      Everything is worked out in your browser. You do not have to take our word for it either: the whole thing is open source, so
+      <a href="https://github.com/YOUR-USERNAME/net-worth-forecast" target="_blank" rel="noopener">read the code</a> and check.</span>
+    </p>
+  </div>
+
+  <div class="body stack">
+    <div class="dropzone" id="dropzone">
+      <svg viewBox="0 0 78 62" aria-hidden="true" class="pad-mark">
+        <ellipse cx="39" cy="54" rx="27" ry="4.5" fill="var(--line)"/>
+        <path d="M39 27 L64.5 19.4 A26.5 26.5 0 1 0 64.5 34.6 Z" fill="var(--brand)"/>
+        <path d="M39 27 L46.9 9.6 M39 27 L23.4 15.6 M39 27 L20 33 M39 27 L33 46.5"
+              stroke="var(--brand-ink)" stroke-width="1.7" opacity=".4" stroke-linecap="round"/>
+      </svg>
+      <h3 style="font-size:17px">Drop a spreadsheet here</h3>
+      <p>Or drag it anywhere on the page. Reads .xlsx, .xlsm, .csv and .tsv.</p>
+      <button class="btn primary" id="uploadButton"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.4 2.6H5.6a1.4 1.4 0 0 0-1.4 1.4v12a1.4 1.4 0 0 0 1.4 1.4h8.8a1.4 1.4 0 0 0 1.4-1.4V7.2z" stroke-linejoin="round"/><path d="M11.4 2.6v4.6h4.4" stroke-linejoin="round"/></svg>Choose a file</button>
+    </div>
+
+    <div class="field">
+      <label for="pasteBox">Or paste straight from a spreadsheet</label>
+      <p class="muted" style="font-size:12.5px;margin:0">
+        Select both columns in Google Sheets or Excel, copy, then click in the box and paste.
+        You can also paste anywhere on the page without opening this window.
+      </p>
+      <textarea id="pasteBox" rows="7" spellcheck="false"
+        placeholder="Month&#9;Net worth&#10;2016-09&#9;100000&#10;2016-10&#9;103250&#10;2016-11&#9;106400"></textarea>
+      <span class="hint" id="pasteStatus" aria-live="polite"></span>
+      <div class="row">
+        <button class="btn primary" id="readPaste" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.4 6.2l4.4 4.4 6.8-6.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 10v5.4a1.2 1.2 0 0 1-1.2 1.2H5a1.2 1.2 0 0 1-1.2-1.2V5.2A1.2 1.2 0 0 1 5 4h6" stroke-linecap="round"/></svg>Read these numbers</button>
+        <button class="btn quiet" id="loadSample">Load the example instead</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <button class="btn quiet" id="closeImport">Cancel</button>
+    <span class="muted push" style="font-size:12.5px">Needs one column of months and one of net worth.</span>
+  </div>
+</dialog>
+
+<!-- ============================ Import review ========================= -->
+<dialog id="reviewDialog" aria-labelledby="reviewTitle">
+  <form method="dialog">
+    <div class="head">
+      <h2 id="reviewTitle">Check we read this right</h2>
+      <p class="muted" style="font-size:13px;margin:4px 0 0" id="reviewSubtitle"></p>
+    </div>
+    <div class="body stack" id="reviewBody"></div>
+    <div class="foot">
+      <button class="btn primary" id="confirmImport" value="confirm" type="submit">Looks right, build my chart</button>
+      <button class="btn quiet" value="cancel" type="submit">Cancel</button>
+      <span class="muted push" style="font-size:12.5px" id="reviewCount"></span>
+    </div>
+  </form>
+</dialog>
+
+<div class="drop-veil" aria-hidden="true">Drop it anywhere</div>
+
+<div id="loaderOverlay" hidden style="position:fixed;inset:0;z-index:75;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb, var(--page) 94%, transparent)">
+  <div class="loader-stage" role="status">
+    <div class="pond">
+      <svg class="frog" viewBox="0 0 96 78" aria-hidden="true">
+        <ellipse cx="48" cy="64" rx="35" ry="8.5" fill="var(--brand)" opacity=".45"/>
+        <ellipse cx="48" cy="61" rx="33" ry="7" fill="var(--brand)" opacity=".8"/>
+        <ellipse cx="48" cy="48" rx="16.5" ry="12" fill="var(--brand)"/>
+        <ellipse cx="30" cy="57" rx="7" ry="3.4" fill="var(--brand)"/>
+        <ellipse cx="66" cy="57" rx="7" ry="3.4" fill="var(--brand)"/>
+        <circle cx="39" cy="35" r="7.6" fill="var(--brand)"/>
+        <circle cx="57" cy="35" r="7.6" fill="var(--brand)"/>
+        <circle cx="39" cy="34" r="3.5" fill="#fff"/>
+        <circle cx="57" cy="34" r="3.5" fill="#fff"/>
+        <circle cx="40.1" cy="34.4" r="1.8" fill="#10231a"/>
+        <circle cx="58.1" cy="34.4" r="1.8" fill="#10231a"/>
+        <path d="M40 52q8 5 16 0" stroke="#10231a" stroke-width="1.7" fill="none" opacity=".45" stroke-linecap="round"/>
+      </svg>
+      <svg class="wave back" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 18c30-10 70-10 100 0s70 10 100 0 70-10 100 0 70 10 100 0v20H0z" fill="var(--brand)" opacity=".35"/>
+      </svg>
+      <svg class="wave front" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 22c30-9 70-9 100 0s70 9 100 0 70-9 100 0 70 9 100 0v14H0z" fill="var(--brand)" opacity=".55"/>
+      </svg>
+    </div>
+    <p class="say">Hopping on it as fast as we can, ribbit ribbit ribbit.</p>
+    <p class="sub" id="loaderDetail">Reading your spreadsheet</p>
+  </div>
+</div>
+
+<div class="toast-rail" id="toastRail" aria-live="polite"></div>
+<div id="tooltip" role="status"></div>
+<input type="file" id="fileInput" accept=".xlsx,.xlsm,.csv,.tsv,.txt" hidden>
+
+<script src="vendor/fflate.min.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/workbook.js"></script>
+<script src="assets/ingest.js"></script>
+<script src="assets/models.js"></script>
+<script src="assets/chart.js"></script>
+<script src="assets/views.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
