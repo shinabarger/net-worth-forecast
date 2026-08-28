@@ -2,7 +2,7 @@
 
 Bring in a history of your net worth and watch five forecasting models run against it side by side, each with a plain English explanation of what it assumes and where it falls apart.
 
-**[Try it here](https://YOUR-USERNAME.github.io/net-worth-forecast/)**
+**[Try it here](https://shinabarger.github.io/net-worth-forecast/)**
 
 The page opens with a made up ten year history so you can see exactly what you are getting before handing over anything of your own. Everything runs in your browser. Your numbers are never uploaded, and there is no account, no server and no analytics.
 
@@ -37,7 +37,7 @@ Run all five and they split into two camps. The models that treat your balance a
 No build step and no package manager.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/net-worth-forecast.git
+git clone https://github.com/shinabarger/net-worth-forecast.git
 cd net-worth-forecast
 python3 -m http.server 8000
 ```
